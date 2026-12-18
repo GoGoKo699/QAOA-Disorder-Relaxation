@@ -1,0 +1,143 @@
+name: Hosted mathematics
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'verification/hosted_math/**'
+      - '.github/workflows/hosted-math.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-math-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CAPTURE_REVISION: 6d84751eddb00468a0795e6fc94da926ed1d2957
+    steps:
+      - name: Validate the exact scientific revision
+        shell: bash
+        run: |
+          [[ "$GITHUB_REPOSITORY" == 'GoGoKo699/QAOA-Disorder-Relaxation' ]]
+          [[ "$CAPTURE_REVISION" =~ ^[a-f0-9]{40}$ ]]
+      - name: Check out the validation helper source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check out the exact scientific source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.CAPTURE_REVISION }}
+          path: checked-source
+          persist-credentials: false
+      - name: Bind the source tree and verify helper bytes
+        shell: bash
+        run: |
+          test "$(git -C checked-source rev-parse HEAD)" = "$CAPTURE_REVISION"
+          {
+            printf 'repository=%s\n' "$GITHUB_REPOSITORY"
+            printf 'commit=%s\n' "$(git -C checked-source rev-parse HEAD)"
+            printf 'tree=%s\n' "$(git -C checked-source rev-parse HEAD^{tree})"
+          } | tee "$RUNNER_TEMP/hosted-source-pin.txt"
+          sha256sum -c <<'SHA256'
+          c43960de98198ada4110089eebc843fd011923f1aee523bcea4ea35f9e88791c  verification/hosted_math/capture_hosted_math.cjs
+          fe902fb8b189b417f2dfb5bece8f6c462bbe36014667f31026d07983b41834d9  verification/hosted_math/check_completion.py
+          edbc2d72af94e96b78166d74b66fcea150134f2f3ebaaea121e9057768e1dbfe  verification/hosted_math/check_rendered_math.py
+          b719023986ff1ca9b4adfecdc4a5475dec0a14fcd34be5bf0f38723d63f23e2a  verification/hosted_math/probe_hosted_math.cjs
+          SHA256
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Scan every pinned Markdown source before hosted capture
+        shell: bash
+        run: |
+          node verification/hosted_math/capture_hosted_math.cjs --source-only \
+            --root "$GITHUB_WORKSPACE/checked-source" --repository "$GITHUB_REPOSITORY" \
+            --revision "$CAPTURE_REVISION" --output "$RUNNER_TEMP/hosted-source-scan"
+      - name: Install the pinned temporary capture runtime
+        shell: bash
+        run: |
+          {
+            npm install --prefix "$RUNNER_TEMP/math-runtime" playwright@1.56.1 mathjax-full@3.2.1
+            node "$RUNNER_TEMP/math-runtime/node_modules/playwright/cli.js" install chromium
+            node --version
+            python3 --version
+            git --version
+          } 2>&1 | tee "$RUNNER_TEMP/hosted-runtime.log"
+      - name: Test browser launch on stock runner libraries
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
+          node <<'JS' 2>&1 | tee -a "$RUNNER_TEMP/hosted-runtime.log"
+          const {chromium} = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless: true});
+            console.log('Chromium launch passed:', browser.version());
+            await browser.close();
+          })().catch(e => { console.error(e); process.exitCode=1; });
+          JS
+      - name: Probe a representative proof at both widths
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
+          node verification/hosted_math/probe_hosted_math.cjs \
+            --root "$GITHUB_WORKSPACE/checked-source" --repository "$GITHUB_REPOSITORY" \
+            --revision "$CAPTURE_REVISION" --page science/mixing-separation.md \
+            --output "$RUNNER_TEMP/hosted-probe-proof"
+      - name: Compare every hosted mathematical expression
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
+          node verification/hosted_math/capture_hosted_math.cjs \
+            --root "$GITHUB_WORKSPACE/checked-source" --repository "$GITHUB_REPOSITORY" \
+            --revision "$CAPTURE_REVISION" --output "$RUNNER_TEMP/hosted-math-first" || {
+              status=$?
+              # Retry only a durable session whose failures are all transient
+              # navigation HTTP 502/503/504. The collector independently verifies
+              # the receipt bytes, source/runtime binding and failure categories.
+              if [[ "$status" == 1 ]] && python3 - "$RUNNER_TEMP/hosted-math-first/capture-state.json" <<'PY'
+          import json, re, sys
+          from pathlib import Path
+          try:
+              state = json.loads(Path(sys.argv[1]).read_text())
+              failures = state['failures']
+              permitted = bool(failures) and all(
+                  f.get('category') == 'transport_failure' and
+                  re.search(r'\bHTTP (502|503|504)\b', f.get('reason', ''))
+                  for f in failures)
+          except (OSError, ValueError, KeyError, TypeError, AttributeError):
+              permitted = False
+          sys.exit(0 if permitted else 1)
+          PY
+              then
+                node verification/hosted_math/capture_hosted_math.cjs \
+                  --root "$GITHUB_WORKSPACE/checked-source" --repository "$GITHUB_REPOSITORY" \
+                  --revision "$CAPTURE_REVISION" --output "$RUNNER_TEMP/hosted-math" \
+                  --resume-from "$RUNNER_TEMP/hosted-math-first"
+              else
+                exit "$status"
+              fi
+            }
+      - name: Retain actual captures and comparison reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hosted-math-${{ env.CAPTURE_REVISION }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hosted-source-pin.txt
+            ${{ runner.temp }}/hosted-source-scan
+            ${{ runner.temp }}/hosted-runtime.log
+            ${{ runner.temp }}/hosted-probe-proof
+            ${{ runner.temp }}/hosted-math-first
+            ${{ runner.temp }}/hosted-math
+          if-no-files-found: error
+          retention-days: 14
