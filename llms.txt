@@ -1,0 +1,19 @@
+# QAOA Disorder Relaxation
+
+> First-moment separation of shared-angle and independent-angle QAOA under continuous edge disorder, using pendant-pair relaxation.
+
+## Scientific account
+- [README](README.md): main results and limitations.
+- [Model](science/model.md): assumptions, target, graph families and charged resources.
+- [Mixing separation](science/mixing-separation.md): exact independent-angle twirl, subquartic and subquadratic obstructions.
+- [Pair relaxation](science/pair-relaxation.md): autonomous pair channel, exact recurrence and slow-mode scaling.
+- [Energy moments](science/energy-moments.md): measured energy variance and concentration.
+- [Interpretation](science/interpretation.md): scope and open questions.
+
+## Learning and verification
+- [Thirty milestones](learning/MILESTONES.md)
+- [Watrous bridge](learning/WATROUS_BRIDGE.md)
+- [Verification instructions](verification/README.md)
+- [Python verifier](verification/verify.py)
+- [Related work](references/RELATED_WORK.md)
+- [Bibliography](references/references.bib)
