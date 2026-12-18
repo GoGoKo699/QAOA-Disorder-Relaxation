@@ -102,7 +102,7 @@ Now draw the weights independently and uniformly on $`[1,2]`$. Weight randomness
 In the joint regime $`L=o(m^4)`$, the same asymptotic holds in probability:
 
 ```math
-\frac{\sqrt L}{m^2}D_L\xrightarrow{\mathrm{prob.}}
+\frac{\sqrt L}{m^2}D_L\to
 \frac{7\sqrt{3\pi}}{18\sigma}.
 ```
 

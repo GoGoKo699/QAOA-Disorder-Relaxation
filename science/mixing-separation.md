@@ -82,8 +82,10 @@ For iid weights uniform on $`[1,2]`$, let $`\delta_{\min}=\min_{i\lt j}|w_{i}-w_
 
 ```math
 \Pr(\delta_{\min}>t)=(1-(m-1)t)^m,
-\qquad m^2\delta_{\min}\ \xrightarrow{\mathrm{d}}\ \mathrm{Exp}(1).
+\qquad m^2\delta_{\min}\ \to\ \mathrm{Exp}(1).
 ```
+
+The second limit is convergence in distribution.
 
 For any fixed $`0\lt \alpha\lt 1`$, put $`z=\ln(1/\alpha)`$ and suppose $`m\gt z`$. With probability at least $`1-\alpha`$ over the weights, there is a pair of gap at most $`z/[m(m-1)]`$. In particular, for positive $`\sigma`$ the half trace distance is at least $`1/8`$ with this confidence whenever
 
@@ -98,11 +100,11 @@ The confidence dependence is measurable: the scaled closest gap has a nondegener
 **Theorem (star).** Fix finite $`\sigma`$ independent of $`m`$. For every prescribed sequence $`L=L_{m}=o(m^4)`$, under the iid uniform edge weights and symmetric-angle assumptions above,
 
 ```math
-\frac12\|\bar\rho_{L_m}-\rho_G\|_1\xrightarrow{\Pr}1
+\frac12\|\bar\rho_{L_m}-\rho_G\|_1\to1
 \qquad (m\to\infty).
 ```
 
-The probability is over the weights; the circuit randomness is averaged at fixed weights first. This is stronger than finding a locally slow pair with constant distinguishing advantage.
+Here convergence is in probability over the weights; the circuit randomness is averaged at fixed weights first. This is stronger than finding a locally slow pair with constant distinguishing advantage.
 
 **Proof.** Choose integers $`k=k_{m}\to\infty`$ sufficiently slowly that $`k=o(\sqrt m)`$ and $`k^3L/m^4\to0`$ (for example, the integer part of $`\min\{m^{1/4},(m^4/\max\{L,1\})^{1/4}\}`$ has these properties). Put $`h=4k/m^2`$. Let $`N_{h}`$ count unordered pairs with weight difference at most $`h`$. A pair is near with probability $`2h-h^2`$, hence
 
@@ -147,10 +149,10 @@ The mechanism does not require a high-degree hub. Take a path of $`r`$ backbone 
 
 For each designated pair, the two leaves interact only with their common backbone vertex. All other cost terms commute with that pair's singlet projector and the same two-state exchange calculation applies, allowing arbitrary interactions between the backbone vertices. Let the two incident leaf-edge weights of pair $`j`$ differ by $`\delta_{j}`$. The magnitudes $`|\delta_{j}|`$ are iid and have distribution $`\Pr(|\delta_{j}|\leq h)=2h-h^2`$ for $`0\leq h\leq1`$.
 
-**Theorem (bounded degree).** For every $`L=L_{r}=o(r^2)`$,
+**Theorem (bounded degree).** In probability over the weights, for every $`L=L_{r}=o(r^2)`$,
 
 ```math
-\frac12\|\bar\rho_{L_r}-\rho_G\|_1\xrightarrow{\Pr}1.
+\frac12\|\bar\rho_{L_r}-\rho_G\|_1\to1.
 ```
 
 Indeed, choose $`k=k_{r}\to\infty`$ with $`k=o(r)`$ and $`k^3L/r^2\to0`$ (for example, the integer part of $`\min\{r^{1/4},(r^2/\max\{L,1\})^{1/4}\}`$), and let $`h=4k/r`$. The number of designated pairs of gap at most $`h`$ is binomial, with mean asymptotic to $`8k`$ and variance at most its mean. It is at least $`k`$ with probability tending to one. These pairs are disjoint by construction. Use the same no-singlet measurement as above. Every backbone vertex lies outside the selected pair supports, so its Haar probability remains $`(3/4)^k`$. This yields
