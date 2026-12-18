@@ -180,11 +180,11 @@ A star with m leaves has $`m`$ independent weights. Set $`D_{m}=\min_{a\neq b}|w
 \Pr(D_m>h)=\bigl(1-(m-1)h\bigr)^m.
 ```
 
-Indeed the event requires every consecutive spacing in the ordered sample to exceed h. Subtracting $`(j-1)h`$ from the jth ordered weight maps its constant-density simplex onto a simplex in an interval shortened by $`(m-1)h`$. The volume ratio yields the formula. Thus $`m^2D_{m}`$ converges in distribution to a unit-rate exponential random variable E. By the uniform half-depth limit, applied to the closest pair,
+Indeed the event requires every consecutive spacing in the ordered sample to exceed h. Subtracting $`(j-1)h`$ from the jth ordered weight maps its constant-density simplex onto a simplex in an interval shortened by $`(m-1)h`$. The volume ratio yields the formula. Thus $`m^2D_{m}`$ converges in distribution to a unit-rate exponential random variable E. By the uniform half-depth limit, applied to the closest pair, the following convergence is in distribution:
 
 ```math
 \frac{L_{1/2}}{m^4}
-\ \xrightarrow{\mathrm{distribution}}\ \frac{C_\sigma}{E^2}.
+\ \to\ \frac{C_\sigma}{E^2}.
 ```
 
 This limit law follows by multiplying $`D_{m}^2 L_{1/2}`$, which converges in probability to $`C_\sigma`$, by $`(m^2D_{m})^{-2}`$, which converges in distribution to $`E^{-2}`$. The limiting distribution is nondegenerate: its median and other fixed nontrivial quantiles are finite and positive. Hence the local witness has typical order $`m^4`$ half-depth, rather than a depth concentrating around a deterministic multiple of $`m^4`$.
@@ -199,11 +199,11 @@ For a single gap the survival probability at $`h\in[0,1]`$ is $`(1-h)^2`$. The m
 \Pr(D_r>h)=(1-h)^{2r}.
 ```
 
-It follows that $`2rD_{r}`$ converges in distribution to E. The selected pair has
+It follows that $`2rD_{r}`$ converges in distribution to E. For the selected pair, the following convergence is in distribution.
 
 ```math
 \frac{L_{1/2}}{(2r)^2}
-\ \xrightarrow{\mathrm{distribution}}\ \frac{C_\sigma}{E^2}.
+\ \to\ \frac{C_\sigma}{E^2}.
 ```
 
 Here r can be proportional to the number of qubits. The quadratic delay therefore survives even when each cost layer can be implemented at constant two-qubit gate depth using edge coloring. The star's quartic delay refers to alternating layers, not an unqualified physical clock time or to a hardware architecture with simultaneous conflicting two-qubit gates.

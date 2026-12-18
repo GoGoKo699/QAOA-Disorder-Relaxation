@@ -12,7 +12,7 @@ Conjugating the entire circuit by $`X_{c}`$ changes the sign of every cost angle
 
 ```math
 H_C^2=\Big(\sum_{i=1}^m w_i^2\Big)I
-       +2\sum_{i<j} w_iw_j Z_i Z_j .
+       +2\sum_{i\lt j} w_iw_j Z_i Z_j .
 ```
 
 For a leaf pair of weights $`w,w'`$, let $`y_{L}(w,w')`$ denote its ensemble $`ZZ`$ correlation. This is also its ensemble $`YY`$ correlation in the pair recurrence. Consequently,
@@ -21,7 +21,7 @@ For a leaf pair of weights $`w,w'`$, let $`y_{L}(w,w')`$ denote its ensemble $`Z
 \begin{aligned}
 \mathbb E[E_L]&=0,\\
 \mathrm{Var}(E_L)&=\sum_i w_i^2+D_L,\\
-D_L&=2\sum_{i<j}w_iw_j y_L(w_i,w_j)\ge 0.
+D_L&=2\sum_{i\lt j}w_iw_j y_L(w_i,w_j)\ge 0.
 \end{aligned}
 ```
 
@@ -57,7 +57,7 @@ In particular, uniformly for $`w,w'\in[1,2]`$ and $`L\ge0`$,
 
 ```math
 0\le y_L(w,w')\le\frac12 e^{-c_\sigma L(w-w')^2},\qquad
-c_\sigma=\frac{1-e^{-2\sigma^2}}2>0.
+c_\sigma=\frac{1-e^{-2\sigma^2}}2\gt 0.
 ```
 
 To see this, use $`s_{0}=1`$, $`y_{L}\le s_{L}/2`$, $`1-t\le e^{-t}`$, and concavity of $`1-e^{-2\sigma^2 z}`$ on $`0\le z\le1`$ to bound $`(1-u)/2\ge c_\sigma\delta^2`$. The estimate makes subsequent integrations uniform; it does not presume that only the single closest pair matters.
@@ -66,7 +66,7 @@ For the sharp asymptotic, let $`\lambda_+\gt \lambda_-`$ be the eigenvalues of $
 
 ```math
 \lambda_+=1-\frac43\sigma^2\delta^2+O_\sigma(\delta^4),
-\qquad 0\le\lambda_-\le q_\sigma<1
+\qquad 0\le\lambda_-\le q_\sigma\lt 1
 ```
 
 for all sufficiently small $`|\delta|`$. This expansion is uniform: at $`u=1`$ the right and left eigenvectors for one are respectively $`(1,1)^T`$ and $`(1,2)`$, so the derivative of $`\lambda_+`$ with respect to $`u`$ is $`2/3`$. The formula $`u=1-2\sigma^2\delta^2+O_\sigma(\delta^4)`$ gives the displayed coefficient. A uniform spectral gap ensures bounded Taylor remainders.
@@ -102,7 +102,7 @@ Now draw the weights independently and uniformly on $`[1,2]`$. Weight randomness
 In the joint regime $`L=o(m^4)`$, the same asymptotic holds in probability:
 
 ```math
-\frac{\sqrt L}{m^2}D_L\xrightarrow{\mathrm{prob.}}
+\frac{\sqrt L}{m^2}D_L\to
 \frac{7\sqrt{3\pi}}{18\sigma}.
 ```
 
@@ -138,7 +138,7 @@ The integrand, interpreted as zero outside the weight interval, is bounded by $`
 
 ```math
 U_L=\frac{D_L}{m(m-1)}
-=\binom{m}{2}^{-1}\sum_{i<j}h_L(w_i,w_j).
+=\binom{m}{2}^{-1}\sum_{i\lt j}h_L(w_i,w_j).
 ```
 
 The same Gaussian bound, extended over the real line in each integration, yields constants depending only on $`\sigma`$ such that, for $`L\ge1`$,
@@ -168,7 +168,7 @@ In particular, Chebyshev's inequality gives the finite-size relative tail bound
 ```math
 \Pr_w\bigl(|U_L/\theta_L-1|\ge\eta\bigr)
 \le\frac{C'_{\sigma}}{\eta^2}
- \left(\frac{\sqrt L}{m^2}+\frac1m\right),\qquad \eta>0.
+ \left(\frac{\sqrt L}{m^2}+\frac1m\right),\qquad \eta\gt 0.
 ```
 
 The right-hand side tends to zero whenever $`m,L\to\infty`$ and $`L=o(m^4)`$. Multiplying by $`(1-1/m)\sqrt L\,\theta_{L}`$ proves the stated convergence. This argument does not assume independence of correlations for overlapping leaf pairs. It also does not require independence of quantum measurement outcomes within an instance. End of proof.
